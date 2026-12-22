@@ -57,7 +57,8 @@ flowchart TD
 - [x] Secure user credentials
 - [x] Update operating system
 - [x] Configure DHCP reservation
-- [ ] Configure SSH key authentication
+- [x] Configure SSH key authentication
+- [ ] Enforce key-only SSH authentication on the server
 - [ ] Install Pi-hole
 - [ ] Install Tailscale
 - [ ] Install Uptime Kuma
@@ -77,3 +78,12 @@ Credentials and local network identifiers are maintained privately.
 - Completed the post-update reboot workflow (user-confirmed). Exact post-reboot command output has not been supplied.
 - A reserved address provides a consistent destination for SSH administration and future DNS service configuration.
 - Next: deploy and verify SSH public-key authentication before changing server authentication policy.
+
+## December 22, 2026 — SSH key authentication
+
+- Generated an Ed25519 key pair on the Windows management workstation.
+- Installed the public key in the Raspberry Pi user's authorized keys file; the private key remains on the workstation.
+- Verified a successful remote shell connection using public-key authentication with password authentication disabled in the client command.
+- Server-side enforcement of key-only authentication is not yet verified. The existing authenticated session remains available for recovery during the configuration change.
+
+Key material, fingerprints, usernames and internal addresses are omitted from this public log.
