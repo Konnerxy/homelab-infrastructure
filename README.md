@@ -32,7 +32,7 @@ flowchart TD
 - [x] Physical network integration and connectivity testing
 - [x] Undervoltage troubleshooting
 - [x] SSH connectivity verification
-- [ ] Secure credentials and update system
+- [x] Secure credentials and update system
 - [ ] DHCP reservation and SSH key authentication
 - [ ] Pi-hole deployment
 - [ ] Tailscale deployment
