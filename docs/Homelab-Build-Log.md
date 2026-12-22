@@ -54,11 +54,19 @@ flowchart TD
 
 ### Upcoming Tasks
 
-- [ ] Secure user credentials
-- [ ] Update operating system
+- [x] Secure user credentials
+- [x] Update operating system
 - [ ] Configure DHCP reservation
 - [ ] Configure SSH key authentication
 - [ ] Install Pi-hole
 - [ ] Install Tailscale
 - [ ] Install Uptime Kuma
 - [ ] Validate and monitor services
+
+## December 22, 2026 — Initial system maintenance
+
+- Completed the initial user password change and operating system package update (user-confirmed).
+- Refreshed package metadata with `sudo apt update` and applied updates with `sudo apt full-upgrade -y`.
+- Next: reserve a stable DHCP address, reboot to apply any pending updates, and verify SSH and power stability before deploying services.
+
+Credentials and local network identifiers are maintained privately. Post-update reboot and service verification remain pending.
