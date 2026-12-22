@@ -35,7 +35,7 @@ flowchart TD
 - [x] Secure credentials and update system
 - [x] DHCP reservation
 - [x] SSH key authentication
-- [ ] Enforce key-only SSH authentication on the server
+- [x] Enforce key-only SSH authentication on the server
 - [ ] Pi-hole deployment
 - [ ] Tailscale deployment
 - [ ] Uptime Kuma deployment
