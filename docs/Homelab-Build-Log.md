@@ -58,7 +58,7 @@ flowchart TD
 - [x] Update operating system
 - [x] Configure DHCP reservation
 - [x] Configure SSH key authentication
-- [ ] Enforce key-only SSH authentication on the server
+- [x] Enforce key-only SSH authentication on the server
 - [ ] Install Pi-hole
 - [ ] Install Tailscale
 - [ ] Install Uptime Kuma
@@ -87,3 +87,13 @@ Credentials and local network identifiers are maintained privately.
 - Server-side enforcement of key-only authentication is not yet verified. The existing authenticated session remains available for recovery during the configuration change.
 
 Key material, fingerprints, usernames and internal addresses are omitted from this public log.
+
+## December 22, 2026 — SSH hardening and client configuration
+
+- Created a dedicated OpenSSH client alias to simplify administration.
+- Diagnosed a client configuration issue where a text editor saved the configuration with a `.txt` extension. Renaming it to `config` corrected the username and key selection, and the user confirmed the alias worked.
+- Configured server-side public-key authentication, disabled password and keyboard-interactive SSH authentication, and disabled direct root SSH login. Retained an existing session while checking the configuration and reloading SSH; the user confirmed the new connection worked.
+- The user confirmed completion of the hardening workflow; exact final effective-configuration output was not supplied.
+- Next: install Pi-hole, verify independent DNS resolution and blocking, then consider network-wide integration.
+
+No credentials, private keys, fingerprints, or internal addresses are published.
