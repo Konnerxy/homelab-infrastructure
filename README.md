@@ -33,7 +33,9 @@ flowchart TD
 - [x] Undervoltage troubleshooting
 - [x] SSH connectivity verification
 - [x] Secure credentials and update system
-- [ ] DHCP reservation and SSH key authentication
+- [x] DHCP reservation
+- [x] SSH key authentication
+- [ ] Enforce key-only SSH authentication on the server
 - [ ] Pi-hole deployment
 - [ ] Tailscale deployment
 - [ ] Uptime Kuma deployment
