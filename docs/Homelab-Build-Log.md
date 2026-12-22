@@ -56,7 +56,7 @@ flowchart TD
 
 - [x] Secure user credentials
 - [x] Update operating system
-- [ ] Configure DHCP reservation
+- [x] Configure DHCP reservation
 - [ ] Configure SSH key authentication
 - [ ] Install Pi-hole
 - [ ] Install Tailscale
@@ -69,4 +69,11 @@ flowchart TD
 - Refreshed package metadata with `sudo apt update` and applied updates with `sudo apt full-upgrade -y`.
 - Next: reserve a stable DHCP address, reboot to apply any pending updates, and verify SSH and power stability before deploying services.
 
-Credentials and local network identifiers are maintained privately. Post-update reboot and service verification remain pending.
+Credentials and local network identifiers are maintained privately.
+
+## December 22, 2026 — DHCP reservation
+
+- Configured a DHCP reservation on the router for the Raspberry Pi's wired network interface, retaining its assigned local address (user-confirmed).
+- Completed the post-update reboot workflow (user-confirmed). Exact post-reboot command output has not been supplied.
+- A reserved address provides a consistent destination for SSH administration and future DNS service configuration.
+- Next: deploy and verify SSH public-key authentication before changing server authentication policy.
