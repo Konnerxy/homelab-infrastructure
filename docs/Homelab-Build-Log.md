@@ -63,7 +63,8 @@ flowchart TD
 - [x] Verify Pi-hole DNS resolution and blocking from the server
 - [x] Verify Pi-hole from a LAN client
 - [x] Integrate Pi-hole with main LAN router DHCP DNS settings
-- [ ] Install Tailscale
+- [x] Enroll Raspberry Pi in Tailscale
+- [ ] Verify key-authenticated SSH over Tailscale
 - [ ] Install Uptime Kuma
 - [ ] Validate and monitor services
 
@@ -193,3 +194,13 @@ Both tests passed on a separate network device, confirming that Pi-hole can reso
 This validates automatic DNS assignment and filtering on the tested client. Additional client and resilience testing remains planned. The rollback procedure restores the prior DHCP DNS settings and renews client leases. Deployment-specific network details are maintained privately.
 
 Next: install Tailscale for secure remote administration while preserving the Pi's local DNS settings. Do not enable subnet routing, exit-node traffic, or tailnet-wide Pi-hole DNS without separate testing.
+
+## December 22, 2026 — Tailscale node enrollment
+
+- Began secure remote-access deployment on the headless Raspberry Pi using the official Tailscale installation workflow.
+- The deployment procedure specified `sudo tailscale up --accept-dns=false` to preserve the server's local DNS configuration, rather than allow tailnet DNS settings to change the host's resolver configuration.
+- The user confirmed successful access to the Tailscale admin console and that the Raspberry Pi is visible as an enrolled device. Exact installation version and runtime configuration output were not supplied.
+- Next: enroll the Windows management workstation, verify the Raspberry Pi's Tailscale service and IP assignment, test the existing key-authenticated OpenSSH server over the private overlay, and recheck Pi-hole DNS operation. A console listing alone does not verify end-to-end remote access.
+- The initial remote administration workflow requires no public port forwarding. Optional advanced connectivity features should be evaluated separately.
+
+Tailnet identifiers, device IPs, authentication URLs, and credentials are not published.
