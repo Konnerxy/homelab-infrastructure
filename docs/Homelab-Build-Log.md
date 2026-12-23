@@ -61,7 +61,8 @@ flowchart TD
 - [x] Enforce key-only SSH authentication on the server
 - [x] Install Pi-hole
 - [x] Verify Pi-hole DNS resolution and blocking from the server
-- [ ] Verify Pi-hole from a LAN client and integrate with router
+- [x] Verify Pi-hole from a LAN client
+- [ ] Integrate Pi-hole with router DHCP DNS settings
 - [ ] Install Tailscale
 - [ ] Install Uptime Kuma
 - [ ] Validate and monitor services
@@ -165,3 +166,14 @@ The direct queries succeeded, whereas the earlier queries for ordinary domains t
 The user supplied the successful DNS results following the corrective procedure. The final upstream array readback and restart output were not included. The resolution and blocking tests confirm the service now responds as intended from the server; independent LAN-client validation and router integration remain pending.
 
 Reference: [Pi-hole FTL upstream DNS configuration](https://docs.pi-hole.net/ftldns/configfile/#upstreams).
+
+### Independent LAN-client verification
+
+From the Windows management workstation, explicitly queried the Raspberry Pi's DNS service using `nslookup` over the wired LAN.
+
+| Test | Result |
+| --- | --- |
+| Resolve `google.com` through Pi-hole | Passed; valid IPv4 and IPv6 records returned |
+| Resolve `doubleclick.net` through Pi-hole | Passed; returned blocking addresses `0.0.0.0` and `::` |
+
+Both tests passed on a separate network device, confirming that Pi-hole can resolve allowed domains and block the tested advertising domain over the LAN. These were explicit DNS queries, not yet proof that DHCP clients use Pi-hole automatically. Next: advertise Pi-hole via the router's LAN DHCP configuration, renew a test client's DHCP lease, verify its default DNS server and query behavior, and check for DNS bypass before claiming network-wide filtering. Preserve a documented rollback path and plan for DNS resilience.
