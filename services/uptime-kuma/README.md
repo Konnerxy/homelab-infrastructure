@@ -40,4 +40,4 @@ For reproducibility, use the [Compose template](compose.yaml) and keep deploymen
 
 - Configured Discord notifications in Uptime Kuma and confirmed the setup/test workflow succeeded (user-confirmed; no raw notification transcript supplied).
 - The webhook credential and notification destination are kept private and are not stored in this repository.
-- Next: validate a controlled failure and recovery on a disposable test monitor without deliberately interrupting critical DNS or remote administration services.
+- The user confirmed the subsequent controlled alert test worked. Exact notification timestamps and messages were not supplied. The test procedure used a disposable service rather than interrupting critical DNS or remote administration services.
