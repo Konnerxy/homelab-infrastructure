@@ -59,7 +59,8 @@ flowchart TD
 - [x] Configure DHCP reservation
 - [x] Configure SSH key authentication
 - [x] Enforce key-only SSH authentication on the server
-- [ ] Install Pi-hole
+- [x] Install Pi-hole
+- [ ] Verify Pi-hole DNS and integrate with router
 - [ ] Install Tailscale
 - [ ] Install Uptime Kuma
 - [ ] Validate and monitor services
@@ -97,3 +98,13 @@ Key material, fingerprints, usernames and internal addresses are omitted from th
 - Next: install Pi-hole, verify independent DNS resolution and blocking, then consider network-wide integration.
 
 No credentials, private keys, fingerprints, or internal addresses are published.
+
+## December 22, 2026 — Pi-hole installation
+
+- Checked listening sockets with `sudo ss -tulpn` before deployment. SSH and multicast DNS (Avahi) were active; DNS and HTTP/HTTPS ports showed no apparent conflicts.
+- Downloaded the official Pi-hole installer and ran it directly on Raspberry Pi OS without a container.
+- The installation wizard reported successful completion and provided the IPv4 web administration endpoint.
+- The existing DHCP reservation supplies Pi-hole with a stable address. Router-wide DNS has not yet been changed.
+- Next: rotate the generated administrator credential, verify service status and installed versions, test DNS resolution and blocking from a client, and then integrate with the router.
+
+The installation screenshot contained an initial admin credential and is not included. Exact upstream DNS settings and runtime validation remain to be confirmed.
