@@ -43,6 +43,8 @@ flowchart TD
 - [x] Tailscale Raspberry Pi enrollment
 - [x] Tailscale SSH from management workstation (terminal-verified)
 - [ ] Additional remote-access validation
+- [x] Docker Engine and Docker Compose installation
+- [ ] Docker container execution test
 - [ ] Uptime Kuma deployment
 
 ## Documentation
