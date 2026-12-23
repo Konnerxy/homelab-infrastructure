@@ -81,3 +81,17 @@ systemctl is-enabled homelab-dashboard@USERNAME.service
 If necessary, stop or disable this dashboard service independently of the other infrastructure services and switch back to a normal console. Long-duration resource observation and PC telemetry remain planned.
 
 Reference: [Uptime Kuma Prometheus integration](https://github.com/louislam/uptime-kuma/wiki/Prometheus-Integration) and [metrics API keys](https://github.com/louislam/uptime-kuma/wiki/Prometheus-API-Keys).
+
+## Post-deployment health snapshot
+
+After automatic dashboard startup was verified following a reboot, the host and container were checked with `free -h`, `docker stats --no-stream` and `systemctl is-active`.
+
+| Measurement | Observed |
+| --- | --- |
+| Host RAM available | 457 MiB of 904 MiB (50.6%) |
+| Swap used | 36 KiB |
+| Uptime Kuma memory | 132.6 MiB of 384 MiB limit (34.54%) |
+| Uptime Kuma CPU | 5.58% |
+| Pi-hole, Tailscale, Docker, dashboard service | All active |
+
+Available memory includes reclaimable cache and is more informative than immediately free memory alone. These results show no obvious memory pressure at the time of the check; they are a point-in-time snapshot, not a sustained load benchmark. Observe resource usage over time before adding more demanding workloads.
