@@ -1,0 +1,28 @@
+# Template: install as homelab-dashboard@.service and instantiate for a local user.
+[Unit]
+Description=Homelab touchscreen dashboard for %i
+After=systemd-user-sessions.service systemd-logind.service docker.service
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/home/%i/homelab/homelab-infrastructure/services/display-dashboard
+PAMName=login
+Environment=XDG_SESSION_TYPE=x11
+Environment=SDL_VIDEODRIVER=x11
+TTYPath=/dev/tty7
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+ExecStartPre=+/usr/bin/chvt 7
+ExecStart=/usr/bin/startx /usr/bin/python3 /home/%i/homelab/homelab-infrastructure/services/display-dashboard/dashboard.py -- :0 vt7 -keeptty -nolisten tcp -s 0 -dpms
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
