@@ -39,7 +39,7 @@ flowchart TD
 - [x] Pi-hole installation
 - [x] Pi-hole DNS resolution and blocking validation from the server
 - [x] Pi-hole LAN-client DNS validation
-- [ ] Pi-hole router DHCP DNS integration
+- [x] Pi-hole main LAN DHCP DNS integration
 - [ ] Tailscale deployment
 - [ ] Uptime Kuma deployment
 
