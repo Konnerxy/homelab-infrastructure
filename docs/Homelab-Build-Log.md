@@ -129,3 +129,13 @@ The installation screenshot contained an initial admin credential and is not inc
 Blocking worked for the tested advertising domain, but ordinary DNS resolution failed. The root cause is not yet established. The next step is to compare direct Quad9 and alternative upstream queries, verify effective FTL configuration, and review relevant errors. Network-wide DNS integration is intentionally pending until normal resolution is validated.
 
 The administrator credential was changed during setup; credential management is documented privately. No credentials, raw terminal transcripts, internal addresses, or DNS history are included in the public log.
+
+### Direct upstream DNS comparison
+
+| Resolver queried directly from the Raspberry Pi | Test domain | Result |
+| --- | --- | --- |
+| Quad9 primary (`9.9.9.9`) | `example.com` | IPv4 and IPv6 records returned |
+| Quad9 secondary (`149.112.112.112`) | `example.com` | IPv4 and IPv6 records returned |
+| Cloudflare (`1.1.1.1`) | `example.com` | IPv4 and IPv6 records returned |
+
+The direct queries succeeded, whereas the earlier queries for ordinary domains through Pi-hole returned REFUSED. This makes a general loss of upstream DNS connectivity less likely and narrows troubleshooting to the Pi-hole forwarding path, its effective configuration, or query handling. This comparison does not yet establish the root cause. Next: inspect the effective upstream resolver and listening-mode configuration, verify FTL status with elevated privileges, and compare loopback and LAN DNS queries. Router-wide DNS integration remains pending until ordinary resolution and blocking are both verified.
