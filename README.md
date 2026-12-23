@@ -38,7 +38,8 @@ flowchart TD
 - [x] Enforce key-only SSH authentication on the server
 - [x] Pi-hole installation
 - [x] Pi-hole DNS resolution and blocking validation from the server
-- [ ] Pi-hole LAN-client validation and router integration
+- [x] Pi-hole LAN-client DNS validation
+- [ ] Pi-hole router DHCP DNS integration
 - [ ] Tailscale deployment
 - [ ] Uptime Kuma deployment
 
