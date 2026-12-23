@@ -40,7 +40,8 @@ flowchart TD
 - [x] Pi-hole DNS resolution and blocking validation from the server
 - [x] Pi-hole LAN-client DNS validation
 - [x] Pi-hole main LAN DHCP DNS integration
-- [ ] Tailscale deployment
+- [x] Tailscale Raspberry Pi enrollment
+- [ ] Tailscale end-to-end SSH validation
 - [ ] Uptime Kuma deployment
 
 ## Documentation
