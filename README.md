@@ -44,11 +44,13 @@ flowchart TD
 - [x] Tailscale SSH from management workstation (terminal-verified)
 - [ ] Additional remote-access validation
 - [x] Docker Engine and Docker Compose installation
-- [ ] Docker container execution test
-- [ ] Uptime Kuma deployment
+- [x] Docker container execution validated via healthy Uptime Kuma container
+- [x] Uptime Kuma container deployment
+- [ ] Uptime Kuma dashboard, monitors, and memory-limit validation
 
 ## Documentation
 
 - [Build log and validation results](docs/Homelab-Build-Log.md)
+- [Uptime Kuma Compose template](services/uptime-kuma/compose.yaml)
 
 This project is in active development. Completed work is distinguished from planned changes, and sensitive operational details are omitted from public documentation.
