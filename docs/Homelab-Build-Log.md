@@ -108,3 +108,24 @@ No credentials, private keys, fingerprints, or internal addresses are published.
 - Next: rotate the generated administrator credential, verify service status and installed versions, test DNS resolution and blocking from a client, and then integrate with the router.
 
 The installation screenshot contained an initial admin credential and is not included. Exact upstream DNS settings and runtime validation remain to be confirmed.
+
+## December 22, 2026 — Pi-hole initial validation and DNS troubleshooting
+
+### Verified installation configuration
+
+- Verified the installed Pi-hole Core, Web and FTL components and checked for updates. Exact deployed versions are maintained privately.
+- Configured the wired network interface, upstream DNS filtering and a public blocklist. Checked logging and privacy settings locally.
+- Verified the gravity database loaded the public blocklist successfully.
+- Installer reported FTL service enabled on reboot, and a subsequent status check showed DNS port 53 listening on IPv4 and IPv6 TCP/UDP. The unprivileged status command produced configuration-file permission warnings, so privileged confirmation remains pending.
+
+### Initial DNS tests
+
+| Test | Result |
+| --- | --- |
+| `doubleclick.net` queried through Pi-hole | Blocked; returned `0.0.0.0` and `::` |
+| `example.com` queried through Pi-hole | DNS REFUSED |
+| `google.com` queried through Pi-hole | DNS REFUSED |
+
+Blocking worked for the tested advertising domain, but ordinary DNS resolution failed. The root cause is not yet established. The next step is to compare direct Quad9 and alternative upstream queries, verify effective FTL configuration, and review relevant errors. Network-wide DNS integration is intentionally pending until normal resolution is validated.
+
+The administrator credential was changed during setup; credential management is documented privately. No credentials, raw terminal transcripts, internal addresses, or DNS history are included in the public log.
