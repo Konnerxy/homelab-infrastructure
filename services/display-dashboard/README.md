@@ -4,7 +4,7 @@ A native, low-overhead Python/Pygame dashboard designed for an 800 × 480 touchs
 
 ## Status
 
-The hardware-stat collection and Prometheus parser self-tests pass. The user confirmed that the demo rendered successfully on the physical touchscreen through a minimal X11 session. Resource usage while rendering and live monitor integration remain pending. The Workstation tab is a placeholder for a future PC collector; it does not display simulated workstation metrics.
+The hardware-stat collection and Prometheus parser self-tests pass. The user confirmed that the demo rendered successfully on the physical touchscreen through a minimal X11 session. The user subsequently confirmed live Uptime Kuma monitor readings on the physical dashboard. Extended resource observation remains pending. The Workstation tab is a placeholder for a future PC collector; it does not display simulated workstation metrics.
 
 ## First display test
 
@@ -56,6 +56,21 @@ Create a metrics API key in Uptime Kuma's settings. The API key is sensitive; cr
 
 Restrict file permissions to the dashboard user's account (`chmod 600 config.json`). Never commit the actual file. Use the host address at which Kuma is listening. Prefer loopback when both services are on the same host and the endpoint is available there. For requests crossing a network, use a trusted HTTPS endpoint or an encrypted tunnel; HTTP Basic credentials are not encrypted by plain HTTP. Never expose the metrics endpoint or management interface directly to the public internet. The dashboard polls the endpoint every 30 seconds, does not expose an HTTP server of its own, and explicitly marks failed or stale monitor readings. The display refreshes at four frames per second to reduce unnecessary rendering overhead.
 
-Run `bash start-dashboard.sh` from the physical console when ready. Automatic boot launch and PC telemetry remain planned.
+Run `bash start-dashboard.sh` from the physical console when ready. The user confirmed live monitor status on the actual screen. An invalid JSON configuration initially prevented launch; regenerating it with Python's JSON serializer resolved the problem without revealing the key.
+
+## Automatic startup (candidate service, not yet verified)
+
+The included systemd template starts the unprivileged dashboard user and an X11 session on a dedicated virtual console (TTY 7), preserving normal login consoles and SSH.
+
+Install the template on the target host and manually start it before enabling boot startup. Replace the instance placeholder with the local dashboard username:
+
+```bash
+sudo install -m 0644 homelab-dashboard@.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start homelab-dashboard@USERNAME.service
+sudo systemctl status homelab-dashboard@USERNAME.service --no-pager
+```
+
+Exit any manually launched X11 session first. If the dashboard works and system resources remain healthy, enable the service for subsequent boots. If testing fails, stop the service and switch back to a normal console. Do not enable it until the manual service test passes. PC telemetry remains planned.
 
 Reference: [Uptime Kuma Prometheus integration](https://github.com/louislam/uptime-kuma/wiki/Prometheus-Integration) and [metrics API keys](https://github.com/louislam/uptime-kuma/wiki/Prometheus-API-Keys).
