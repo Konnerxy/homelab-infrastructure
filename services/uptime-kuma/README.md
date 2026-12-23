@@ -32,6 +32,12 @@ A subsequent check approximately one minute after container recreation verified 
 | Available host memory | 557 MiB / 904 MiB |
 | Swap usage | 0 B |
 
-This is a point-in-time measurement, not a long-duration load test. The monitoring dashboard and individual monitor states should be checked after service restarts. Alert delivery and an independent monitoring host remain future improvements.
+This is a point-in-time measurement, not a long-duration load test. The monitoring dashboard and individual monitor states should be checked after service restarts. Independent monitoring remains a future improvement.
 
 For reproducibility, use the [Compose template](compose.yaml) and keep deployment-specific environment values out of version control.
+
+## Alert delivery
+
+- Configured Discord notifications in Uptime Kuma and confirmed the setup/test workflow succeeded (user-confirmed; no raw notification transcript supplied).
+- The webhook credential and notification destination are kept private and are not stored in this repository.
+- Next: validate a controlled failure and recovery on a disposable test monitor without deliberately interrupting critical DNS or remote administration services.
