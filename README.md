@@ -51,6 +51,11 @@ flowchart TD
 - [x] Discord notification setup and test (user-confirmed)
 - [x] Controlled outage and recovery notification test (user-confirmed)
 
+- [x] Custom touchscreen dashboard demo (X11, user-confirmed)
+- [ ] Live Uptime Kuma metrics on physical dashboard
+- [ ] Automatic dashboard startup
+- [ ] Workstation telemetry integration
+
 ## Monitoring coverage
 
 | Monitor | Check |
@@ -68,5 +73,6 @@ All five monitors reported healthy according to the user. Monitor targets and cr
 - [Build log and validation results](docs/Homelab-Build-Log.md)
 - [Uptime Kuma Compose template](services/uptime-kuma/compose.yaml)
 - [Uptime Kuma deployment and memory troubleshooting](services/uptime-kuma/README.md)
+- [Custom touchscreen dashboard](services/display-dashboard/README.md)
 
 This project is in active development. Completed work is distinguished from planned changes, and sensitive operational details are omitted from public documentation.
