@@ -49,7 +49,7 @@ flowchart TD
 - [x] Uptime Kuma dashboard setup and five healthy monitors (user-confirmed)
 - [x] Uptime Kuma memory-limit validation
 - [x] Discord notification setup and test (user-confirmed)
-- [ ] Controlled outage and recovery notification test
+- [x] Controlled outage and recovery notification test (user-confirmed)
 
 ## Monitoring coverage
 
@@ -61,7 +61,7 @@ flowchart TD
 | Remote administration | TCP service availability |
 | Internet connectivity | ICMP reachability |
 
-All five monitors reported healthy according to the user. Monitor targets and credentials are intentionally omitted. Independent monitoring and controlled outage/recovery testing are future improvements.
+All five monitors reported healthy according to the user. Monitor targets and credentials are intentionally omitted. Independent monitoring remains a future resilience improvement.
 
 ## Documentation
 
