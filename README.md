@@ -52,7 +52,7 @@ flowchart TD
 - [x] Controlled outage and recovery notification test (user-confirmed)
 
 - [x] Custom touchscreen dashboard demo (X11, user-confirmed)
-- [ ] Live Uptime Kuma metrics on physical dashboard
+- [x] Live Uptime Kuma metrics on physical dashboard (user-confirmed)
 - [ ] Automatic dashboard startup
 - [ ] Workstation telemetry integration
 
