@@ -1,0 +1,42 @@
+# Local environment and service settings
+.env
+.env.*
+!.env.example
+config.json
+config.local.json
+*.local.env
+secrets/
+private/
+local/
+private-notes/
+credentials*
+# Keys and authentication material
+.ssh/
+id_rsa*
+id_ed25519*
+id_ecdsa*
+authorized_keys
+known_hosts*
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+*.ovpn
+tailscaled.state
+# Runtime data, diagnostics and backups
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.pcap
+*.pcapng
+*.bak
+*.backup
+backups/
+exports/
+captures/
+__pycache__/
+*.py[cod]

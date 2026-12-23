@@ -76,3 +76,7 @@ All five monitors reported healthy according to the user. Monitor targets and cr
 - [Custom touchscreen dashboard](services/display-dashboard/README.md)
 
 This project is in active development. Completed work is distinguished from planned changes, and sensitive operational details are omitted from public documentation.
+
+## Public documentation safety
+
+This repository contains reusable examples and learning milestones, not a live network inventory. Keep credentials, actual addresses, device identifiers, exact deployed software or firmware versions, provider details, raw logs, screenshots with sensitive information, and local service data in private notes. Review staged changes before committing; ignored files that were already tracked must be removed from the index separately. Use GitHub secret scanning and push protection when available. If a secret is accidentally published, revoke or rotate it promptly and review repository history separately.
