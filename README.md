@@ -53,7 +53,7 @@ flowchart TD
 
 - [x] Custom touchscreen dashboard demo (X11, user-confirmed)
 - [x] Live Uptime Kuma metrics on physical dashboard (user-confirmed)
-- [ ] Automatic dashboard startup
+- [x] Automatic dashboard startup after reboot (user-confirmed)
 - [ ] Workstation telemetry integration
 
 ## Monitoring coverage
