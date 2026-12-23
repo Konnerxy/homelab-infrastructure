@@ -64,7 +64,8 @@ flowchart TD
 - [x] Verify Pi-hole from a LAN client
 - [x] Integrate Pi-hole with main LAN router DHCP DNS settings
 - [x] Enroll Raspberry Pi in Tailscale
-- [ ] Verify key-authenticated SSH over Tailscale
+- [x] Verify key-authenticated SSH over Tailscale from the management workstation (user-confirmed)
+- [ ] Verify Tailscale SSH from an external network
 - [ ] Install Uptime Kuma
 - [ ] Validate and monitor services
 
@@ -204,3 +205,9 @@ Next: install Tailscale for secure remote administration while preserving the Pi
 - The initial remote administration workflow requires no public port forwarding. Optional advanced connectivity features should be evaluated separately.
 
 Tailnet identifiers, device IPs, authentication URLs, and credentials are not published.
+
+### Tailscale workstation connection
+
+- Following the Windows Tailscale enrollment and existing OpenSSH key connection instructions, the user confirmed that the workflow was complete. No command transcript was supplied for this test, so this milestone is user-confirmed rather than independently verified from terminal output.
+- The management workstation connects to the Raspberry Pi via the private Tailscale overlay using the existing SSH key; no separate Tailscale SSH server is needed for this workflow.
+- Next: perform additional remote-access tests and recheck DNS service health.
