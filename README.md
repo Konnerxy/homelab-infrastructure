@@ -47,7 +47,7 @@ flowchart TD
 - [x] Docker container execution validated via healthy Uptime Kuma container
 - [x] Uptime Kuma container deployment
 - [x] Uptime Kuma dashboard setup and five healthy monitors (user-confirmed)
-- [ ] Uptime Kuma memory-limit validation
+- [x] Uptime Kuma memory-limit validation
 - [ ] Outage notification configuration and testing
 
 ## Monitoring coverage
@@ -66,5 +66,6 @@ All five monitors reported healthy according to the user. Monitor targets and cr
 
 - [Build log and validation results](docs/Homelab-Build-Log.md)
 - [Uptime Kuma Compose template](services/uptime-kuma/compose.yaml)
+- [Uptime Kuma deployment and memory troubleshooting](services/uptime-kuma/README.md)
 
 This project is in active development. Completed work is distinguished from planned changes, and sensitive operational details are omitted from public documentation.
