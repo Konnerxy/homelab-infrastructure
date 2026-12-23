@@ -4,7 +4,7 @@ A native, low-overhead Python/Pygame dashboard designed for an 800 × 480 touchs
 
 ## Status
 
-The hardware-stat collection and Prometheus parser self-tests pass. The user confirmed that the demo rendered successfully on the physical touchscreen through a minimal X11 session. The user subsequently confirmed live Uptime Kuma monitor readings on the physical dashboard. Extended resource observation remains pending. The Workstation tab is a placeholder for a future PC collector; it does not display simulated workstation metrics.
+The hardware-stat collection and Prometheus parser self-tests pass. The user confirmed that the demo rendered successfully on the physical touchscreen through a minimal X11 session. The user subsequently confirmed live Uptime Kuma monitor readings on the physical dashboard. Extended resource observation remains pending. The Workstation tab supports schema-validated Windows telemetry received over SSH. Live rendering on the target touchscreen remains to be confirmed; demo mode does not display simulated workstation metrics.
 
 ## First display test
 
@@ -78,7 +78,7 @@ sudo systemctl enable homelab-dashboard@USERNAME.service
 systemctl is-enabled homelab-dashboard@USERNAME.service
 ```
 
-If necessary, stop or disable this dashboard service independently of the other infrastructure services and switch back to a normal console. Long-duration resource observation and PC telemetry remain planned.
+If necessary, stop or disable this dashboard service independently of the other infrastructure services and switch back to a normal console. Long-duration resource observation and workstation deployment verification remain planned.
 
 Reference: [Uptime Kuma Prometheus integration](https://github.com/louislam/uptime-kuma/wiki/Prometheus-Integration) and [metrics API keys](https://github.com/louislam/uptime-kuma/wiki/Prometheus-API-Keys).
 
@@ -95,3 +95,43 @@ After automatic dashboard startup was verified following a reboot, the host and 
 | Pi-hole, Tailscale, Docker, dashboard service | All active |
 
 Available memory includes reclaimable cache and is more informative than immediately free memory alone. These results show no obvious memory pressure at the time of the check; they are a point-in-time snapshot, not a sustained load benchmark. Observe resource usage over time before adding more demanding workloads.
+
+## Workstation telemetry (interactive test)
+
+On a Windows workstation with PowerShell 7, the collector uses CIM and, when
+available, NVIDIA's command-line utility. It reports processor utilization,
+physical memory, GPU utilization/temperature/VRAM, volume space, and uptime.
+The receiver stores a single validated sample atomically at
+`~/.local/state/homelab/workstation.json` under the dashboard user's account.
+The sample is not part of the repository. The reader checks for malformed,
+oversized, future-dated, and expired samples; it marks samples older than 90
+seconds as stale and hides stale values. Up to three lettered volumes are shown.
+
+From a local Windows checkout, test the collector without sending anything:
+
+```powershell
+cd services/display-dashboard
+pwsh -NoProfile -File .\collect-workstation.ps1
+```
+
+After both hosts have the updated checkout and the dashboard self-test passes,
+send one sample using an existing verified OpenSSH client alias:
+
+```powershell
+pwsh -NoProfile -File .\collect-workstation.ps1 -SshTarget YOUR_SSH_ALIAS
+```
+
+For an interactive demonstration, repeat every 30 seconds:
+
+```powershell
+pwsh -NoProfile -File .\collect-workstation.ps1 -SshTarget YOUR_SSH_ALIAS -IntervalSeconds 30
+```
+
+Stop with Ctrl+C. Use only a trusted existing SSH connection; do not expose
+a new network port, disable host verification, or add an unrestricted
+management key to unattended tasks. A restricted telemetry identity is
+recommended before enabling scheduled/background collection. No CPU
+temperature is reported because the standard Windows collector has no
+reliable CPU temperature sensor interface across hardware. The script and
+receiver are intended for Windows-to-Pi testing; unattended startup,
+end-to-end responsiveness and actual resource impact remain to be validated.

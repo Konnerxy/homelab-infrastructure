@@ -13,6 +13,8 @@ import time
 import urllib.error
 import urllib.request
 
+import workstation
+
 WIDTH, HEIGHT = 800, 480
 BG, PANEL, CARD, OUTLINE = "#10151e", "#17212e", "#1c2938", "#2a3949"
 TEXT, MUTED, SUBTLE = "#edf5fd", "#a6b9c9", "#71869a"
@@ -171,7 +173,8 @@ def self_test():
     metrics, sample = hardware()
     assert metrics["ram_total"] > 0 and metrics["disk_total"] > 0
     assert 0 <= metrics["ram"] <= 100
-    print("Dashboard self-test passed.")
+    workstation.self_test()
+    print("Dashboard self-test passed (including workstation telemetry).")
 
 
 def gui(args, config):
@@ -228,6 +231,7 @@ def gui(args, config):
     previous = None
     data = {}
     hardware_at = 0
+    pc, pc_state, pc_age = None, "WAITING", None
     page = 0
     offset = 0
     running = True
@@ -262,6 +266,10 @@ def gui(args, config):
             if not data or time.monotonic() - hardware_at > 2:
                 data, previous = hardware(previous)
                 hardware_at = time.monotonic()
+                if args.demo:
+                    pc, pc_state, pc_age = None, 'DEMO', None
+                else:
+                    pc, pc_state, pc_age = workstation.read_sample()
 
             rows, updated, error = poller.snapshot()
             stale = bool(error) or (not args.demo and updated and time.time()-updated > 75)
@@ -312,15 +320,52 @@ def gui(args, config):
                     label(msg, 408, y+27, 11, MUTED, max_width=235)
                     label(st, 758, y+15, 11, color, True, right=True)
             else:
-                rounded(20, 105, 760, 330)
-                label("Workstation", 35, 121, 20, TEXT, True)
-                label("Future PC metrics", 35, 149, 13, MUTED)
-                labels = [("CPU","Processor utilization"),("GPU","Graphics utilization"),("RAM","System memory"),("STORAGE","Disk utilization")]
-                for idx,(heading,detail) in enumerate(labels):
-                    metric(35+(idx%2)*166, 178+(idx//2)*105, heading, "--", detail, None, BLUE)
-                label("Not connected", 401, 185, 19, YELLOW, True)
-                label("Add a Windows collector later.", 401, 222, 14, MUTED, max_width=360)
-                label("No simulated PC metrics are shown.", 401, 247, 13, MUTED, max_width=360)
+                rounded(20, 105, 341, 330)
+                rounded(372, 105, 408, 330)
+                label("Workstation", 32, 118, 17, TEXT, True)
+                label(pc["cpu"]["name"] if pc else "Windows hardware", 32, 142, 12, MUTED, max_width=311)
+                status_color = TEAL if pc_state == "LIVE" else YELLOW
+                label(pc_state, 350, 118, 12, status_color, True, right=True)
+                label("Storage & GPU", 385, 118, 17, TEXT, True)
+                if pc:
+                    mem, gpu = pc["memory"], pc["gpu"]
+                    ram_pct = 100 * mem["used_bytes"] / mem["total_bytes"]
+                    metric(31, 164, "CPU", percent(pc["cpu"]["percent"]), "Processor load", pc["cpu"]["percent"], TEAL)
+                    metric(192, 164, "MEMORY", percent(ram_pct), f'{mem["used_bytes"]/workstation.GIB:.1f}/{mem["total_bytes"]/workstation.GIB:.1f} GiB', ram_pct, BLUE)
+                    if gpu:
+                        vram_pct = 100 * gpu["vram_used_mib"] / gpu["vram_total_mib"]
+                        metric(31, 267, "GPU", percent(gpu["percent"]), "Graphics load", gpu["percent"], TEAL)
+                        metric(192, 267, "VRAM", percent(vram_pct), f'{gpu["vram_used_mib"]/1024:.1f}/{gpu["vram_total_mib"]/1024:.1f} GiB', vram_pct, BLUE)
+                        label(gpu["name"], 385, 143, 12, MUTED, max_width=365)
+                        label(f'{gpu["temperature_c"]:.0f}°C', 765, 118, 17, YELLOW, True, right=True)
+                    else:
+                        metric(31, 267, "GPU", "--", "Sensor unavailable", None, BLUE)
+                        metric(192, 267, "VRAM", "--", "Sensor unavailable", None, BLUE)
+                        label("GPU data unavailable", 385, 143, 12, MUTED)
+                    label("System uptime", 32, 388, 12, MUTED)
+                    label(duration(pc["uptime_seconds"]), 32, 405, 17, TEXT, True)
+                    for i, disk in enumerate(pc["volumes"][:3]):
+                        y = 168 + 73*i
+                        used = 100 * (1 - disk["free_bytes"]/disk["total_bytes"])
+                        rounded(383, y, 386, 65, CARD, 8)
+                        label(disk["drive"], 395, y+7, 16, TEXT, True)
+                        label(percent(used), 756, y+8, 15, YELLOW if used >= 90 else TEAL, True, right=True)
+                        label(f'{disk["free_bytes"]/workstation.GIB:.1f} GiB free / {disk["total_bytes"]/workstation.GIB:.0f} GiB', 395, y+29, 12, MUTED)
+                        bar(395, y+51, 362, used, YELLOW if used >= 90 else BLUE)
+                    if not pc["volumes"]:
+                        label("No volume readings", 385, 183, 14, MUTED)
+                    if len(pc["volumes"]) > 3:
+                        label(f'Showing 3 of {len(pc["volumes"])} volumes', 385, 393, 12, MUTED)
+                    label(f'PC sample age: {int(pc_age)}s', 385, 414, 12, MUTED)
+                else:
+                    for x, y, title, desc in [(31, 164, "CPU", "Processor load"), (192, 164, "MEMORY", "System memory"), (31, 267, "GPU", "Graphics load"), (192, 267, "VRAM", "GPU memory")]:
+                        metric(x, y, title, "--", desc, None, BLUE)
+                    label("No live workstation sample", 385, 190, 16, YELLOW, True, max_width=365)
+                    messages = {"WAITING": "Start the Windows collector.", "STALE": "Collector stopped or PC unavailable.", "INVALID": "Check collector data and system clocks.", "DEMO": "Live PC data hidden in demo mode."}
+                    label(messages.get(pc_state, "Check the collector."), 385, 223, 13, MUTED, max_width=365)
+                    if pc_age is not None:
+                        label(f'Last sample: {int(pc_age)} seconds ago', 385, 250, 13, MUTED, max_width=365)
+                    label("No simulated PC readings", 385, 414, 12, MUTED)
             pygame.draw.line(canvas, pygame.Color(OUTLINE), (20,446),(780,446),1)
             stamp = "Demo data" if args.demo else ("Kuma data unavailable" if stale else ("Kuma updated " + time.strftime("%H:%M:%S", time.localtime(updated)) if updated else "Waiting for data"))
             label(stamp, 20, 455, 11, YELLOW if stale else MUTED, max_width=500)
