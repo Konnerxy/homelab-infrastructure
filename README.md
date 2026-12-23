@@ -46,7 +46,21 @@ flowchart TD
 - [x] Docker Engine and Docker Compose installation
 - [x] Docker container execution validated via healthy Uptime Kuma container
 - [x] Uptime Kuma container deployment
-- [ ] Uptime Kuma dashboard, monitors, and memory-limit validation
+- [x] Uptime Kuma dashboard setup and five healthy monitors (user-confirmed)
+- [ ] Uptime Kuma memory-limit validation
+- [ ] Outage notification configuration and testing
+
+## Monitoring coverage
+
+| Monitor | Check |
+| --- | --- |
+| Router | ICMP reachability |
+| DNS filtering service | DNS resolution |
+| DNS administration dashboard | HTTP availability |
+| Remote administration | TCP service availability |
+| Internet connectivity | ICMP reachability |
+
+All five monitors reported healthy according to the user. Monitor targets and credentials are intentionally omitted. Independent monitoring and external alert delivery are future improvements.
 
 ## Documentation
 
