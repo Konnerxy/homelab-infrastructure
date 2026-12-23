@@ -1,10 +1,10 @@
 # Homelab display dashboard
 
-A native, low-overhead Python/Pygame dashboard designed for an 800 × 480 touchscreen on a Raspberry Pi. It scales the logical canvas for other display sizes, displays live host metrics, and obtains monitor status from Uptime Kuma's authenticated Prometheus endpoint. No web browser or full desktop environment is required when the SDL KMSDRM video backend is available.
+A native, low-overhead Python/Pygame dashboard designed for an 800 × 480 touchscreen on a Raspberry Pi. It scales the logical canvas for other display sizes, displays live host metrics, and obtains monitor status from Uptime Kuma's authenticated Prometheus endpoint. The display uses a lightweight native graphics application; a minimal X11 session is the verified approach on the target display. No full desktop environment or browser is needed.
 
 ## Status
 
-The hardware-stat collection and Prometheus parser self-tests pass. Rendering and resource usage on the target Pi have not yet been validated. The Workstation tab is a placeholder for a future PC collector; it does not display simulated workstation metrics.
+The hardware-stat collection and Prometheus parser self-tests pass. The user confirmed that the demo rendered successfully on the physical touchscreen through a minimal X11 session. Resource usage while rendering and live monitor integration remain pending. The Workstation tab is a placeholder for a future PC collector; it does not display simulated workstation metrics.
 
 ## First display test
 
@@ -24,6 +24,25 @@ SDL_VIDEODRIVER=kmsdrm python3 dashboard.py --demo
 
 Demo service readings are explicitly labeled; host resource readings are live. Press Escape or Q on the attached keyboard, or Ctrl+C in the launching SSH session, to exit. Do not force a browser or desktop installation if KMSDRM fails; check the available DRM connectors and device permissions first. A desktop can also run the dashboard with `python3 dashboard.py --demo --windowed`.
 
+## Verified X11 fallback
+
+The initial direct KMSDRM attempt reported an EGL initialization error. Missing Mesa EGL and DRI libraries were installed; the next launch no longer reported that initialization error but produced a black display. The console was recovered without rebooting, and a minimal X11 session successfully displayed the demo (user-confirmed).
+
+Install the graphics dependencies and minimal X server (no desktop environment):
+
+```bash
+sudo apt install --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri libgles2
+sudo apt install --no-install-recommends xserver-xorg-core xserver-xorg-input-libinput xinit xauth fontconfig
+```
+
+From the dashboard directory in a logged-in **physical console** session:
+
+```bash
+bash start-dashboard.sh --demo
+```
+
+Press Escape to exit the dashboard. Inspect memory headroom before enabling automatic startup.
+
 ## Connect real monitor data
 
 Create a metrics API key in Uptime Kuma's settings. The API key is sensitive; creating the first key disables the older username/password authentication for the metrics endpoint. Put your local endpoint and key into an untracked `config.json` file in this directory, using the following shape:
@@ -37,6 +56,6 @@ Create a metrics API key in Uptime Kuma's settings. The API key is sensitive; cr
 
 Restrict file permissions to the dashboard user's account (`chmod 600 config.json`). Never commit the actual file. Use the host address at which Kuma is listening. Prefer loopback when both services are on the same host and the endpoint is available there. For requests crossing a network, use a trusted HTTPS endpoint or an encrypted tunnel; HTTP Basic credentials are not encrypted by plain HTTP. Never expose the metrics endpoint or management interface directly to the public internet. The dashboard polls the endpoint every 30 seconds, does not expose an HTTP server of its own, and explicitly marks failed or stale monitor readings. The display refreshes at four frames per second to reduce unnecessary rendering overhead.
 
-Run `SDL_VIDEODRIVER=kmsdrm python3 dashboard.py` when ready. Automatic boot launch and PC telemetry will be configured after a successful manual display test.
+Run `bash start-dashboard.sh` from the physical console when ready. Automatic boot launch and PC telemetry remain planned.
 
 Reference: [Uptime Kuma Prometheus integration](https://github.com/louislam/uptime-kuma/wiki/Prometheus-Integration) and [metrics API keys](https://github.com/louislam/uptime-kuma/wiki/Prometheus-API-Keys).
