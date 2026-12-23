@@ -36,7 +36,8 @@ flowchart TD
 - [x] DHCP reservation
 - [x] SSH key authentication
 - [x] Enforce key-only SSH authentication on the server
-- [ ] Pi-hole deployment
+- [x] Pi-hole installation
+- [ ] Pi-hole DNS validation and router integration
 - [ ] Tailscale deployment
 - [ ] Uptime Kuma deployment
 
