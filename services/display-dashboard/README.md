@@ -58,7 +58,7 @@ Restrict file permissions to the dashboard user's account (`chmod 600 config.jso
 
 Run `bash start-dashboard.sh` from the physical console when ready. The user confirmed live monitor status on the actual screen. An invalid JSON configuration initially prevented launch; regenerating it with Python's JSON serializer resolved the problem without revealing the key.
 
-## Automatic startup (candidate service, not yet verified)
+## Automatic startup (reboot verified)
 
 The included systemd template starts the unprivileged dashboard user and an X11 session on a dedicated virtual console (TTY 7), preserving normal login consoles and SSH.
 
@@ -71,6 +71,13 @@ sudo systemctl start homelab-dashboard@USERNAME.service
 sudo systemctl status homelab-dashboard@USERNAME.service --no-pager
 ```
 
-Exit any manually launched X11 session first. If the dashboard works and system resources remain healthy, enable the service for subsequent boots. If testing fails, stop the service and switch back to a normal console. Do not enable it until the manual service test passes. PC telemetry remains planned.
+Exit any manually launched X11 session first. The manual service start was terminal-verified as active, and the user subsequently confirmed that the dashboard appeared automatically after a reboot. The systemd service can be enabled at boot after the manual test.
+
+```bash
+sudo systemctl enable homelab-dashboard@USERNAME.service
+systemctl is-enabled homelab-dashboard@USERNAME.service
+```
+
+If necessary, stop or disable this dashboard service independently of the other infrastructure services and switch back to a normal console. Long-duration resource observation and PC telemetry remain planned.
 
 Reference: [Uptime Kuma Prometheus integration](https://github.com/louislam/uptime-kuma/wiki/Prometheus-Integration) and [metrics API keys](https://github.com/louislam/uptime-kuma/wiki/Prometheus-API-Keys).
