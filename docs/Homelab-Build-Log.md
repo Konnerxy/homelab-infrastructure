@@ -62,7 +62,7 @@ flowchart TD
 - [x] Install Pi-hole
 - [x] Verify Pi-hole DNS resolution and blocking from the server
 - [x] Verify Pi-hole from a LAN client
-- [ ] Integrate Pi-hole with router DHCP DNS settings
+- [x] Integrate Pi-hole with main LAN router DHCP DNS settings
 - [ ] Install Tailscale
 - [ ] Install Uptime Kuma
 - [ ] Validate and monitor services
@@ -177,3 +177,19 @@ From the Windows management workstation, explicitly queried the Raspberry Pi's D
 | Resolve `doubleclick.net` through Pi-hole | Passed; returned blocking addresses `0.0.0.0` and `::` |
 
 Both tests passed on a separate network device, confirming that Pi-hole can resolve allowed domains and block the tested advertising domain over the LAN. These were explicit DNS queries, not yet proof that DHCP clients use Pi-hole automatically. Next: advertise Pi-hole via the router's LAN DHCP configuration, renew a test client's DHCP lease, verify its default DNS server and query behavior, and check for DNS bypass before claiming network-wide filtering. Preserve a documented rollback path and plan for DNS resilience.
+
+## December 22, 2026 — Main LAN DHCP DNS integration
+
+- Confirmed the wired Raspberry Pi's DHCP reservation in the Flint 2 admin panel.
+- Checked the router firmware locally and configured DHCP to advertise Pi-hole as the DNS server (user-confirmed). The router continues to provide DHCP and routing.
+- Renewed the workstation's DHCP lease and verified that it received the intended DNS configuration.
+- An attempted Windows DNS cache flush required elevated privileges; direct DNS lookup tests were used instead.
+
+| Default client DNS test (no explicit resolver argument) | Result |
+| --- | --- |
+| Resolve `google.com` | Passed; Pi-hole identified as the DNS server and valid address records returned |
+| Resolve `doubleclick.net` | Passed; Pi-hole identified as the DNS server and blocking addresses returned |
+
+This validates automatic DNS assignment and filtering on the tested client. Additional client and resilience testing remains planned. The rollback procedure restores the prior DHCP DNS settings and renews client leases. Deployment-specific network details are maintained privately.
+
+Next: install Tailscale for secure remote administration while preserving the Pi's local DNS settings. Do not enable subnet routing, exit-node traffic, or tailnet-wide Pi-hole DNS without separate testing.
