@@ -60,7 +60,8 @@ flowchart TD
 - [x] Configure SSH key authentication
 - [x] Enforce key-only SSH authentication on the server
 - [x] Install Pi-hole
-- [ ] Verify Pi-hole DNS and integrate with router
+- [x] Verify Pi-hole DNS resolution and blocking from the server
+- [ ] Verify Pi-hole from a LAN client and integrate with router
 - [ ] Install Tailscale
 - [ ] Install Uptime Kuma
 - [ ] Validate and monitor services
@@ -139,3 +140,28 @@ The administrator credential was changed during setup; credential management is 
 | Cloudflare (`1.1.1.1`) | `example.com` | IPv4 and IPv6 records returned |
 
 The direct queries succeeded, whereas the earlier queries for ordinary domains through Pi-hole returned REFUSED. This makes a general loss of upstream DNS connectivity less likely and narrows troubleshooting to the Pi-hole forwarding path, its effective configuration, or query handling. This comparison does not yet establish the root cause. Next: inspect the effective upstream resolver and listening-mode configuration, verify FTL status with elevated privileges, and compare loopback and LAN DNS queries. Router-wide DNS integration remains pending until ordinary resolution and blocking are both verified.
+
+### Root cause and corrective action
+
+- A privileged status check verified that FTL was listening on TCP and UDP port 53 and that blocking was enabled.
+- The effective listening mode was `LOCAL`, as expected for the wired LAN.
+- Ordinary DNS queries were also refused over the loopback interface, ruling out a problem limited to the LAN-facing address.
+- The effective upstream DNS array was empty (`[]`), despite the installation wizard reporting the selected Quad9 provider. This explains why FTL could block known advertising domains but could not resolve ordinary external domains.
+- The corrective procedure was to configure both Quad9 resolvers using the FTL configuration CLI and restart the service:
+
+  ```bash
+  sudo pihole-FTL --config dns.upstreams '["9.9.9.9","149.112.112.112"]'
+  sudo systemctl restart pihole-FTL
+  ```
+
+### Post-remediation verification
+
+| DNS test from the Raspberry Pi via Pi-hole | Result |
+| --- | --- |
+| `example.com` | Passed; valid IPv4 and IPv6 records returned |
+| `google.com` | Passed; valid IPv4 and IPv6 records returned |
+| `doubleclick.net` | Passed; blocked with `0.0.0.0` and `::` |
+
+The user supplied the successful DNS results following the corrective procedure. The final upstream array readback and restart output were not included. The resolution and blocking tests confirm the service now responds as intended from the server; independent LAN-client validation and router integration remain pending.
+
+Reference: [Pi-hole FTL upstream DNS configuration](https://docs.pi-hole.net/ftldns/configfile/#upstreams).
