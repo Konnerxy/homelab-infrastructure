@@ -19,6 +19,19 @@ The Raspberry Pi OS kernel command line was updated to enable the memory control
 | Reported container memory limit | 384 MiB |
 | Initial container memory usage | 17.29 MiB (startup snapshot only) |
 
-The startup measurement is not a steady-state memory benchmark. Verify service health and observe resource use after initialization. Alert delivery and an independent monitoring host are still future tasks.
+The startup measurement is not a steady-state memory benchmark.
+
+## Post-reboot health and resource check
+
+A subsequent check approximately one minute after container recreation verified the monitoring container was healthy, and the DNS, remote-access, and container-runtime services were active.
+
+| Metric | Observed value |
+| --- | --- |
+| Container memory usage | 112 MiB / 384 MiB (29.17%) |
+| Container CPU usage | 0.34% |
+| Available host memory | 557 MiB / 904 MiB |
+| Swap usage | 0 B |
+
+This is a point-in-time measurement, not a long-duration load test. The monitoring dashboard and individual monitor states should be checked after service restarts. Alert delivery and an independent monitoring host remain future improvements.
 
 For reproducibility, use the [Compose template](compose.yaml) and keep deployment-specific environment values out of version control.
