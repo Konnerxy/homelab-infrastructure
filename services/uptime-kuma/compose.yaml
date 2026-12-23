@@ -1,0 +1,15 @@
+# Set KUMA_BIND_IP in a local, uncommitted .env file if LAN access is needed.
+# Verify the host's memory controller supports the configured limit.
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    mem_limit: 384m
+    ports:
+      - "${KUMA_BIND_IP:-127.0.0.1}:3001:3001"
+    volumes:
+      - uptime-kuma-data:/app/data
+
+volumes:
+  uptime-kuma-data:
