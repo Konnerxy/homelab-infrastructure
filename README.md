@@ -41,7 +41,8 @@ flowchart TD
 - [x] Pi-hole LAN-client DNS validation
 - [x] Pi-hole main LAN DHCP DNS integration
 - [x] Tailscale Raspberry Pi enrollment
-- [ ] Tailscale end-to-end SSH validation
+- [x] Tailscale SSH from management workstation (user-confirmed)
+- [ ] Tailscale SSH from an external network
 - [ ] Uptime Kuma deployment
 
 ## Documentation
