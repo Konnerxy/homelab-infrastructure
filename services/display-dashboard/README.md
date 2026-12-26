@@ -136,7 +136,7 @@ reliable CPU temperature sensor interface across hardware. The script and
 receiver are intended for Windows-to-Pi testing; unattended startup,
 end-to-end responsiveness and actual resource impact remain to be validated.
 
-## Dual-Linux-host overview (implementation tested; hardware deployment pending)
+## Dual-Linux-host overview (live deployment verified)
 
 The Overview now shows compact Raspberry Pi and HP ProDesk resource cards alongside
 the existing authenticated Uptime Kuma monitor list. The Pi reads its own CPU,
@@ -149,8 +149,12 @@ is created. The existing Kuma API key and local configuration are unchanged.
 
 The collector and schema validation self-tests pass, and desktop-sized
 800 × 480 development rendering was inspected with dummy SDL and test data.
-Actual SSH connectivity, target sensor support, and the physical touchscreen
-layout still need verification during deployment.
+On 2026-12-26, the collector returned valid live resource data on the ProDesk,
+its restricted SSH key successfully returned a sample when tested from the Pi,
+and the user confirmed both server cards display live statistics on the physical
+dashboard. The repository self-test also passed on the Pi after the update.
+A complete post-upgrade reboot/auto-start check, screenshots of the physical
+layout, sustained resource observation, and alert delivery remain to be verified.
 
 ### Install the read-only collector on the monitored Linux server
 
