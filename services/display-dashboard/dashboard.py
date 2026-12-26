@@ -14,6 +14,7 @@ import urllib.error
 import urllib.request
 
 import workstation
+import server_metrics
 
 WIDTH, HEIGHT = 800, 480
 BG, PANEL, CARD, OUTLINE = "#10151e", "#17212e", "#1c2938", "#2a3949"
@@ -174,7 +175,8 @@ def self_test():
     assert metrics["ram_total"] > 0 and metrics["disk_total"] > 0
     assert 0 <= metrics["ram"] <= 100
     workstation.self_test()
-    print("Dashboard self-test passed (including workstation telemetry).")
+    server_metrics.self_test()
+    print("Dashboard self-test passed (including workstation and server telemetry).")
 
 
 def gui(args, config):
@@ -226,8 +228,41 @@ def gui(args, config):
         label(detail, x+11, y+62, 12, MUTED, max_width=137)
         bar(x+11, y+84, 137, fraction, color)
 
+    def host_card(x, y, title, sample, state, age=None):
+        """Compact host summary; both hosts fit next to the Kuma monitor list."""
+        rounded(x, y, 319, 148, CARD, 9, OUTLINE)
+        label(title, x+11, y+8, 16, TEXT, True)
+        color = TEAL if state in {"LOCAL", "LIVE"} else YELLOW
+        label(state, x+308, y+11, 11, color, True, max_width=130, right=True)
+
+        def cell(cx, cy, heading, value, detail, fraction=None, accent=TEAL):
+            label(heading, cx, cy+4, 11, MUTED, True)
+            label(value, cx+144, cy, 18, TEXT, True, max_width=96, right=True)
+            label(detail, cx, cy+23, 10, MUTED, max_width=144)
+            if fraction is not None:
+                bar(cx, cy+37, 144, fraction, accent)
+
+        d = sample or {}
+        cpu, ram, disk, temp = (d.get(k) for k in ("cpu", "ram", "disk", "temp"))
+        cell(x+11, y+30, "CPU", percent(cpu), "Processor load" if sample else "", cpu)
+        mem_detail = f'{d["ram_used"]/1024:.1f}/{d["ram_total"]/1024:.1f} GiB' if sample else ""
+        cell(x+164, y+30, "RAM", percent(ram), mem_detail, ram, BLUE)
+        disk_detail = f'{d["disk_used"]:.1f}/{d["disk_total"]:.0f} GiB' if sample else ""
+        cell(x+11, y+77, "DISK", percent(disk), disk_detail, disk, BLUE)
+        cell(x+164, y+77, "TEMP", "--" if temp is None else f"{temp:.0f}°C",
+             "Sensor unavailable" if sample and temp is None else "")
+        if sample:
+            stamp = "Uptime " + duration(d["uptime"])
+            if age is not None:
+                stamp += f"  •  {int(age)}s ago"
+        else:
+            stamp = "No live server sample"
+        label(stamp, x+11, y+130, 11, MUTED if sample else YELLOW, max_width=296)
+
     poller = Poller(config, args.demo)
     poller.start()
+    server_poller = server_metrics.Poller(config, args.demo)
+    server_poller.start()
     previous = None
     data = {}
     hardware_at = 0
@@ -272,6 +307,7 @@ def gui(args, config):
                     pc, pc_state, pc_age = workstation.read_sample()
 
             rows, updated, error = poller.snapshot()
+            prodesk, prodesk_state, prodesk_age = server_poller.snapshot()
             stale = bool(error) or (not args.demo and updated and time.time()-updated > 75)
             count_up = sum(row["status"] == 1 for row in rows)
             canvas.fill(pygame.Color(BG))
@@ -289,16 +325,8 @@ def gui(args, config):
                 label(text, x+12, 71, 13, TEAL if page == idx else MUTED, True)
             if page == 0:
                 rounded(20, 105, 341, 330)
-                label("Raspberry Pi", 32, 118, 17, TEXT, True)
-                label("System resources", 32, 142, 12, MUTED)
-                cpu = data["cpu"]
-                metric(31, 164, "CPU", percent(cpu), "Processor load", cpu, TEAL)
-                metric(192, 164, "MEMORY", percent(data["ram"]), f'{data["ram_used"]:.0f}/{data["ram_total"]:.0f} MiB', data["ram"], BLUE)
-                temp = data["temp"]
-                metric(31, 267, "TEMPERATURE", "--" if temp is None else f"{temp:.1f}°C", "CPU sensor", None if temp is None else min(100,temp), RED if temp and temp >= 75 else YELLOW)
-                metric(192, 267, "STORAGE", percent(data["disk"]), f'{data["disk_used"]:.1f}/{data["disk_total"]:.0f} GiB', data["disk"], BLUE)
-                label("System uptime", 32, 388, 12, MUTED)
-                label(duration(data["uptime"]), 32, 405, 17, TEXT, True)
+                host_card(31, 116, "Raspberry Pi", data, "LOCAL")
+                host_card(31, 276, "HP ProDesk", prodesk, prodesk_state, prodesk_age)
                 rounded(372, 105, 408, 330)
                 label("Service health", 385, 118, 17, TEXT, True)
                 label("Uptime Kuma", 385, 143, 12, MUTED)
@@ -369,7 +397,7 @@ def gui(args, config):
             pygame.draw.line(canvas, pygame.Color(OUTLINE), (20,446),(780,446),1)
             stamp = "Demo data" if args.demo else ("Kuma data unavailable" if stale else ("Kuma updated " + time.strftime("%H:%M:%S", time.localtime(updated)) if updated else "Waiting for data"))
             label(stamp, 20, 455, 11, YELLOW if stale else MUTED, max_width=500)
-            label("Refresh 30s • Esc to exit", 780, 455, 11, SUBTLE, right=True)
+            label("Hosts 2s/10s • Kuma 30s • Esc", 780, 455, 11, SUBTLE, right=True)
             if args.preview:
                 pygame.image.save(canvas,args.preview)
                 return
@@ -382,6 +410,7 @@ def gui(args, config):
             clock.tick(4)
     finally:
         poller.done.set()
+        server_poller.done.set()
         pygame.quit()
 
 
@@ -402,3 +431,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

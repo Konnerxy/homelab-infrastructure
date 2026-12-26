@@ -135,3 +135,101 @@ temperature is reported because the standard Windows collector has no
 reliable CPU temperature sensor interface across hardware. The script and
 receiver are intended for Windows-to-Pi testing; unattended startup,
 end-to-end responsiveness and actual resource impact remain to be validated.
+
+## Dual-Linux-host overview (implementation tested; hardware deployment pending)
+
+The Overview now shows compact Raspberry Pi and HP ProDesk resource cards alongside
+the existing authenticated Uptime Kuma monitor list. The Pi reads its own CPU,
+memory, root filesystem, uptime, and available temperature sensor. A read-only
+Linux collector on the ProDesk returns equivalent measurements over a dedicated
+SSH connection every 10 seconds. The UI labels absent/failed/stale remote data
+rather than substituting simulated readings. The Workstation tab is retained.
+No Beszel or Portainer admin credentials are needed, and no new listening port
+is created. The existing Kuma API key and local configuration are unchanged.
+
+The collector and schema validation self-tests pass, and desktop-sized
+800 × 480 development rendering was inspected with dummy SDL and test data.
+Actual SSH connectivity, target sensor support, and the physical touchscreen
+layout still need verification during deployment.
+
+### Install the read-only collector on the monitored Linux server
+
+Use a checked-out copy of this repository on that host, or transfer the
+verified source file from the dashboard checkout. From `services/display-dashboard`:
+
+```bash
+sudo install -D -o root -g root -m 0755 server_metrics.py /usr/local/lib/homelab/server_metrics.py
+python3 /usr/local/lib/homelab/server_metrics.py
+```
+
+Keep the installed collector and directory root-owned. It only reads OS
+statistics and does not need root to run. The example uses the existing account
+with an SSH forced command; a dedicated unprivileged telemetry account is also
+appropriate. Do not give an unattended key interactive shell access.
+
+### Create a dedicated SSH identity on the Pi
+
+On the Pi, as the dashboard user:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/homelab-prodesk-metrics -N "" -C "homelab-pi-metrics"
+cat ~/.ssh/homelab-prodesk-metrics.pub
+```
+
+Do not overwrite an existing key. The no-passphrase key is for unattended
+polling only and must stay private and restricted. Transfer only the public
+key to the monitored server through an already trusted administrative session.
+Append it as a single new line to the monitored account's
+`~/.ssh/authorized_keys` with these OpenSSH options (substitute the *entire*
+public key on the same line):
+
+```text
+restrict,command="/usr/bin/python3 /usr/local/lib/homelab/server_metrics.py" ssh-ed25519 YOUR_PUBLIC_KEY homelab-pi-metrics
+```
+
+Preserve existing keys and file ownership; set `chmod 700 ~/.ssh` and
+`chmod 600 ~/.ssh/authorized_keys`. An optional `from="PI_LAN_ADDRESS"`
+restriction can further limit the key if the Pi has a reserved LAN address.
+The forced command ignores the client's requested command, and `restrict`
+disables interactive PTY, forwarding, and other SSH facilities for this key.
+Do not forward SSH through the router or grant the key any sudo privileges.
+
+From the Pi, verify the destination host fingerprint against the one printed
+directly on the monitored machine before trusting it. Test one sample:
+
+```bash
+ssh -T -i ~/.ssh/homelab-prodesk-metrics -o IdentitiesOnly=yes USER@SERVER_LAN_ADDRESS metrics
+```
+
+Expected: one JSON record and then disconnect. Do not use host-key
+verification bypass options.
+
+### Enable the remote resource card
+
+Edit the Pi's existing, ignored `config.json` (not a new file that overwrites
+the Kuma settings). Add the following two properties to the existing JSON
+object, retaining all current properties and proper commas:
+
+```json
+{
+  "server_ssh_target": "USER@SERVER_LAN_ADDRESS",
+  "server_ssh_key": "~/.ssh/homelab-prodesk-metrics"
+}
+```
+
+The above snippet shows only the new properties, not a replacement
+configuration. Keep file mode 0600. Never commit addresses, keys, or API
+credentials. Run the self-test and restart the installed dashboard service:
+
+```bash
+python3 dashboard.py --self-test
+sudo systemctl restart homelab-dashboard@USERNAME.service
+sudo systemctl status homelab-dashboard@USERNAME.service --no-pager
+```
+
+Confirm that the ProDesk card switches to LIVE and shows sensible measurements,
+that the Pi and Kuma values remain visible, and that the Workstation tab
+remains available. A failed SSH connection should make the remote card unavailable, not show false
+values. On failure, check the dedicated SSH connection manually. Restore the prior
+checkout and restart the service if the display itself fails.
+
