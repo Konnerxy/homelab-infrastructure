@@ -7,6 +7,7 @@ A personal homelab documenting hands-on experience in network infrastructure, Li
 - Build and maintain reliable home network infrastructure.
 - Practice Linux server administration and SSH-based management.
 - Deploy DNS filtering, secure remote access, and infrastructure monitoring.
+- Practice virtualization, isolated application hosting, and privacy-conscious telemetry.
 - Document configuration decisions, troubleshooting, and validation results.
 
 ## Current infrastructure
@@ -15,16 +16,22 @@ A personal homelab documenting hands-on experience in network infrastructure, Li
 | --- | --- |
 | GL.iNet Flint 2 | Router, firewall, and DHCP |
 | Ethernet switch | Wired connectivity |
-| Raspberry Pi 3 Model B+ | Headless Linux server |
+| Raspberry Pi 3 Model B+ | DNS filtering, monitoring, and touchscreen dashboard |
+| HP ProDesk 600 G4 | Linux server, container hosting, and virtualization |
+| Ubuntu Server website VM | Isolated portfolio application hosting |
 | Windows PC | Management workstation |
 
 ```mermaid
 flowchart TD
     Internet --> Router[GL.iNet Flint 2]
-    Router --> Switch[Ethernet switch]
-    Switch --> PC[Windows workstation]
-    Switch --> Pi[Raspberry Pi 3 Model B+]
+    Router --> LAN[Private LAN]
+    LAN --> PC[Windows workstation]
+    LAN --> Pi[Raspberry Pi]
+    LAN --> Server[HP ProDesk]
+    Server --> Guest[Isolated website VM]
 ```
+
+Logical component overview; physical cabling and deployed network details are not shown.
 
 ## Deployment status
 
@@ -56,6 +63,16 @@ flowchart TD
 - [x] Automatic dashboard startup after reboot (user-confirmed)
 - [x] Synchronize deployment checkout with sanitized repository history (user-confirmed)
 - [ ] Workstation telemetry integration and live display validation
+- [x] ProDesk Linux server deployment and private remote administration
+- [x] Live Pi and ProDesk statistics on the private touchscreen dashboard (user-confirmed)
+- [x] Host and container hardening review, image scanning, and available remediation
+- [x] Dedicated virtual machine provisioned and sampled private-network isolation checked
+- [x] Public portfolio published over HTTPS; browser access confirmed
+- [x] Pre-launch application/security suite: 122 of 122 checks passed
+- [x] Restricted public-metrics relay configured; collector timer user-confirmed
+- [ ] First public status document and sustained telemetry validation
+- [ ] End-to-end contact delivery, analytics, and independent external checks
+- [ ] Backup and recovery plan
 
 ## Monitoring coverage
 
@@ -67,7 +84,7 @@ flowchart TD
 | Remote administration | TCP service availability |
 | Internet connectivity | ICMP reachability |
 
-All five monitors reported healthy according to the user. Monitor targets and credentials are intentionally omitted. Independent monitoring remains a future resilience improvement.
+The initial five monitors reported healthy according to the user. Monitoring has since expanded to the second Linux host. Public website monitoring and independent availability checks remain follow-up work. Monitor targets and credentials are intentionally omitted.
 
 ## Documentation
 
@@ -75,6 +92,9 @@ All five monitors reported healthy according to the user. Monitor targets and cr
 - [Uptime Kuma Compose template](services/uptime-kuma/compose.yaml)
 - [Uptime Kuma deployment and memory troubleshooting](services/uptime-kuma/README.md)
 - [Custom touchscreen dashboard](services/display-dashboard/README.md)
+- [Security-hardening milestones](docs/Security-Hardening.md)
+- [Isolated portfolio deployment](docs/Website-Deployment.md)
+- [Privacy-conscious public metrics](docs/Public-Metrics.md)
 
 This project is in active development. Completed work is distinguished from planned changes, and sensitive operational details are omitted from public documentation.
 
