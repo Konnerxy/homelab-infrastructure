@@ -46,6 +46,13 @@ The automated suite tests intended pages, denial of private resources, malformed
 - Clear a test's temporary rate-limit state before repeating the suite; do not weaken protections to obtain a passing result.
 - Compare public and local DNS resolution and separate DNS failures from application connectivity problems. An explicit test resolution proved that the HTTPS site was working, and changing the filtered upstream resolver restored normal browsing.
 
+## Privacy policy maintenance — December 27, 2026
+
+- Reviewed and staged the updated privacy policy, clarifying analytics consent, browser privacy signals, aggregate data retention, contact-message handling, and third-party processing.
+- The user confirmed configuring a one-year analytics retention period. The updated policy documents aggregate statistics rather than individual pageview records.
+- Chose a static-page-only rollout: back up the previous page, replace the policy HTML, preserve the existing favicon reference, and refresh the affected cache entry if necessary. No container rebuild, credential change, or network reconfiguration is required for this text-only update.
+- Deployment was acknowledged by the user; a fresh public response and actual retention behavior were not independently verified. Publishing policy text does not implement or validate backend retention controls.
+
 ## Follow-up
 
 Verify the alternate-hostname redirect, real contact delivery, consent-based analytics, independent external security checks, and sustained monitoring. Continue dependency maintenance and plan backup/restoration testing. See the [security review](Security-Hardening.md) and [public metrics milestone](Public-Metrics.md).
